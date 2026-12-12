@@ -1,0 +1,116 @@
+name: Build geodata
+
+on:
+  schedule:
+    # Twice weekly (Mon & Thu 03:00 UTC): keeps lists fresh within ~3.5 days while
+    # avoiding daily hash churn from minor upstream updates.
+    - cron: "0 3 * * 1,4"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "manifest.json"
+      - "README.md"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-geodata
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s . -p "test_*.py" -v
+
+      - name: Build and validate dat files
+        run: python build.py --out dist
+
+      - name: Check existing release
+        id: check
+        run: |
+          version="$(python -c 'import json; print(json.load(open("dist/manifest.json"))["version"])')"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          latest="$(gh release view --json tagName -q .tagName 2>/dev/null || true)"
+          if [ "$latest" = "$version" ]; then
+            echo "action=skip" >> "$GITHUB_OUTPUT"
+            echo "Latest release is already $version; skipping publish."
+          elif gh release view "$version" >/dev/null 2>&1; then
+            echo "action=promote" >> "$GITHUB_OUTPUT"
+            echo "Release $version already exists (older); will promote to latest."
+          else
+            echo "action=create" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Record manifest on main
+        if: steps.check.outputs.action != 'skip'
+        run: |
+          cp dist/manifest.json manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: build ${{ steps.check.outputs.version }}"
+            git push origin HEAD:main
+          fi
+
+      - name: Promote existing release to latest
+        if: steps.check.outputs.action == 'promote'
+        run: gh release edit "${{ steps.check.outputs.version }}" --latest
+
+      - name: Publish GitHub Release
+        if: steps.check.outputs.action == 'create'
+        run: |
+          python - <<'PY' > dist/release-notes.md
+          import json
+          m = json.load(open("dist/manifest.json"))
+          gs = m["files"]["geosite.dat"]
+          gi = m["files"]["geoip.dat"]
+          print(f"Build `{m['version']}` ({m['built_at']})\n")
+          print(f"- `geosite.dat`: {gs['bytes']} bytes (`{gs['sha256'][:16]}…`)")
+          print(f"- `geoip.dat`: {gi['bytes']} bytes (`{gi['sha256'][:16]}…`)")
+          print(f"- geosite tags ({len(m['tags']['geosite'])}): {', '.join(m['tags']['geosite'])}")
+          print(f"- geoip tags ({len(m['tags']['geoip'])}): {', '.join(m['tags']['geoip'])}")
+          PY
+          gh release create "${{ steps.check.outputs.version }}" \
+            dist/geosite.dat \
+            dist/geoip.dat \
+            dist/manifest.json \
+            --target main \
+            --title "${{ steps.check.outputs.version }}" \
+            --notes-file dist/release-notes.md \
+            --latest
+
+      - name: Prune old releases (keep last 10)
+        if: steps.check.outputs.action == 'create'
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+
+          KEEP = 10
+          raw = subprocess.check_output(
+              ["gh", "release", "list", "--limit", "100", "--json", "tagName,createdAt"],
+              text=True,
+          )
+          releases = sorted(json.loads(raw), key=lambda r: r["createdAt"], reverse=True)
+          for rel in releases[KEEP:]:
+              tag = rel["tagName"]
+              print(f"Deleting old release {tag}")
+              subprocess.run(["gh", "release", "delete", tag, "--yes", "--cleanup-tag"], check=True)
+          PY
