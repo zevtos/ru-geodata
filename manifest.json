@@ -1,0 +1,49 @@
+{
+  "version": "a490fd6e5b09b4b7",
+  "built_at": "2026-12-12T10:03:22Z",
+  "tags": {
+    "geosite": [
+      "apple",
+      "category-ru",
+      "discord",
+      "epicgames",
+      "escapefromtarkov",
+      "faceit",
+      "google-play",
+      "meta",
+      "microsoft",
+      "pinterest",
+      "private",
+      "riot",
+      "ru-available-only-inside",
+      "ru-blocked",
+      "ru-whitelist",
+      "steam",
+      "telegram",
+      "torrent",
+      "twitch",
+      "twitter",
+      "win-spy",
+      "youtube"
+    ],
+    "geoip": [
+      "direct",
+      "private"
+    ]
+  },
+  "files": {
+    "geosite.dat": {
+      "bytes": 480218,
+      "sha256": "35a60cd192f15397ad6a37d5b7663bd107e069c5399cb2212db7d8c51c50134b"
+    },
+    "geoip.dat": {
+      "bytes": 368967,
+      "sha256": "aa1231f4b553ed2051f42c3d729a43ac33b5a5d86febce5ac8864774f6771b2a"
+    }
+  },
+  "sources": {
+    "https://github.com/hydraponique/roscomvpn-geosite/releases/latest/download/geosite.dat": "e0677a9d8e8cda8190490edcb5045f23734cc27cba7de229d83bea7aa0fe429f",
+    "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/geosite.dat": "a02f1023936b90d69ca900a4e28a8d88737f14bf51681120a841d0ccf5ffc670",
+    "https://github.com/hydraponique/roscomvpn-geoip/releases/latest/download/geoip.dat": "5fe858948f9f9b1c47d7d717c63764214624634336a29c3a8ca98b3951e90192"
+  }
+}
