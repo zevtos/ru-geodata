@@ -1,6 +1,6 @@
 {
-  "version": "809517236ab103e8",
-  "built_at": "2026-12-17T09:28:19Z",
+  "version": "6ac15b228c065362",
+  "built_at": "2026-12-21T10:17:00Z",
   "tags": {
     "geosite": [
       "apple",
@@ -34,16 +34,16 @@
   "files": {
     "geosite.dat": {
       "bytes": 480369,
-      "sha256": "767259dd505f15beabd6c1f3b2473badb715fe242f0c3c55c17a102853d0da01"
+      "sha256": "bdd666fb6eb6b011817eea297ae9ddbd9892182777159fe4c5ca8ffe8583a64f"
     },
     "geoip.dat": {
-      "bytes": 369455,
-      "sha256": "e782de37792f764f53b69911529103d4fc057ca8c27fb4f0f2ab03776c3c25ef"
+      "bytes": 226345,
+      "sha256": "82510a7215b3933869047747f2a5be3112cfeb216ce0aca2373b0f8cec570801"
     }
   },
   "sources": {
     "https://github.com/hydraponique/roscomvpn-geosite/releases/latest/download/geosite.dat": "e0677a9d8e8cda8190490edcb5045f23734cc27cba7de229d83bea7aa0fe429f",
-    "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/geosite.dat": "a2872167f8ea032e57ff765572d7f42cba8f2f03b929a6f4a17bde90b0d946a8",
-    "https://github.com/hydraponique/roscomvpn-geoip/releases/latest/download/geoip.dat": "5ea2f636fd1769e98de87306196ab9006b68d1e6b4ba8872a9415a0d4f396343"
+    "https://github.com/runetfreedom/russia-v2ray-rules-dat/releases/latest/download/geosite.dat": "013831b4a7d368b240d46b2fb89d90082bf7be533fe684b5e295fa9dff1989a9",
+    "https://github.com/hydraponique/roscomvpn-geoip/releases/latest/download/geoip.dat": "89d856f1c34070965e96f9156f33a52ad4fbefe96429f2df4d07ceeae6969694"
   }
 }
